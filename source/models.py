@@ -9,7 +9,8 @@ import os, time, json, glob
 import numpy as np, pandas as pd, cv2
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from skimage.feature import graycomatrix, graycoprops, local_binary_pattern
+import joblib
+from features import extract, IMG_SIZE   # the 77-feature extractor, shared with predict.py
 from sklearn.model_selection import train_test_split, GridSearchCV, StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
@@ -21,32 +22,9 @@ from sklearn.metrics import (accuracy_score, precision_score, recall_score, f1_s
 
 DATA_DIR = r"PlantVillage"        # <-- change if needed
 OUT_DIR = "plant_outputs"
-IMG_SIZE = 128
 MAX_PER_CLASS = None              # e.g. 500 to use a subset; None = all images
 SEED = 42
 os.makedirs(OUT_DIR, exist_ok=True)
-
-def extract(img_bgr):
-    img = cv2.resize(img_bgr, (IMG_SIZE, IMG_SIZE))
-    img = cv2.GaussianBlur(img, (3, 3), 0)
-    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    f = []
-    for ch, rng in zip(range(3), [180, 256, 256]):           # 48 colour (HSV histograms)
-        h = cv2.calcHist([hsv], [ch], None, [16], [0, rng]).flatten()
-        f += list(h / (h.sum() + 1e-9))
-    px = img.reshape(-1, 3) / 255.0
-    f += list(px.mean(0)) + list(px.std(0))                  # 6 colour (RGB mean/std)
-    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    lbp = local_binary_pattern(gray, 8, 1, "uniform")        # 10 texture (LBP)
-    f += list(np.bincount(lbp.astype(int).ravel(), minlength=10) / lbp.size)
-    g = graycomatrix(gray, [1], [0, np.pi/4, np.pi/2, 3*np.pi/4], levels=256, symmetric=True, normed=True)
-    f += [graycoprops(g, p).mean() for p in
-          ["contrast", "homogeneity", "energy", "correlation", "dissimilarity"]]   # 5 texture (GLCM)
-    _, m = cv2.threshold(hsv[..., 1], 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    f.append(m.mean() / 255.0)                               # 1 shape (area ratio)
-    hu = cv2.HuMoments(cv2.moments(m, binaryImage=True)).flatten()
-    f += list(-np.sign(hu) * np.log10(np.abs(hu) + 1e-30))   # 7 shape (Hu moments)
-    return f
 
 # ---------- load + features (cached) ----------
 cache = os.path.join(OUT_DIR, "features.npz")
@@ -96,7 +74,7 @@ models = {
                    {"clf__n_estimators": [100, 300], "clf__max_depth": [None, 30]}),
 }
 cv = StratifiedKFold(5, shuffle=True, random_state=SEED)
-rows, cms = [], {}
+rows, cms, fitted = [], {}, {}
 for name, (clf, grid) in models.items():
     for use_pca in (False, True):
         steps = [("scaler", StandardScaler())] + ([("pca", PCA(n_components=0.95, random_state=SEED))] if use_pca else []) + [("clf", clf)]
@@ -109,12 +87,19 @@ for name, (clf, grid) in models.items():
                  CV_F1=gs.best_score_, BestParams=json.dumps(gs.best_params_, default=str))
         if use_pca: r["PCA_components"] = gs.best_estimator_.named_steps["pca"].n_components_
         rows.append(r); cms[(name, use_pca)] = confusion_matrix(yte, pred); print(r)
+        fitted[(name, use_pca)] = gs.best_estimator_   # tuned pipeline, refitted on the whole training set
 res = pd.DataFrame(rows); res.to_csv(os.path.join(OUT_DIR, "results.csv"), index=False); print(res.round(4).to_string())
 
 # ---------- winner: highest test F1 (diseased class), ties broken by accuracy ----------
 win = res.sort_values(["F1", "Accuracy"], ascending=False).iloc[0]
 print(f"\nBest model: {win.Model} ({win.Features}) | F1 = {win.F1:.4f}, Accuracy = {win.Accuracy:.4f} | "
       f"settings: {win.BestParams}")
+
+# save the winner (scaler + optional PCA + classifier) so predict.py can classify new leaf photos
+best_path = os.path.join(OUT_DIR, "best_model.joblib")
+joblib.dump({"model": fitted[(win.Model, win.Features == "With PCA")], "name": win.Model, "features": win.Features,
+             "f1": float(win.F1), "accuracy": float(win.Accuracy), "img_size": IMG_SIZE}, best_path)
+print("Saved best model to", best_path)
 
 # ---------- charts ----------
 names = list(models); w = 0.35; xs = np.arange(len(names))
