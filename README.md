@@ -68,13 +68,32 @@ py models.py
 the slow image-processing step and only trains and evaluates the models (a few minutes on a laptop).
 Delete that file to extract the features again from the images (several hours on a laptop CPU).
 
+At the end, `models.py` prints the best model and saves it to `source/plant_outputs/best_model.joblib`.
+
+## Classify a new leaf photo
+
+```powershell
+cd source
+py predict.py path\to\leaf.jpg
+```
+
+`predict.py` loads the saved best model, computes the same 77 features (from `features.py`) and prints
+**Healthy** or **Diseased** for each photo. It also accepts several photos or a folder of images:
+`py predict.py demo_leaves` classifies the six sample photos in `source/demo_leaves/` (3 healthy,
+3 diseased), all taken from the test set, so the model never saw them during training.
+The model was trained on PlantVillage photos (single leaf, plain background), so it works best on
+photos taken the same way.
+
 ## Repository contents
 
 | Path | What it is |
 |---|---|
 | `Plant_Leaf_Disease_Classification_ML_Report.pdf` | The case study report |
-| `source/models.py` | Feature extraction, training, evaluation, charts |
-| `source/plant_outputs/` | Results (`results.csv`, `class_counts.csv`), charts, run log, feature cache |
+| `source/models.py` | Training, evaluation, charts; prints and saves the best model |
+| `source/features.py` | The 77-feature extractor, shared by `models.py` and `predict.py` |
+| `source/predict.py` | Classifies new leaf photos with the saved best model |
+| `source/demo_leaves/` | Six unseen test-set leaf photos for a quick demo of `predict.py` |
+| `source/plant_outputs/` | Results (`results.csv`, `class_counts.csv`), charts, run log, feature cache, `best_model.joblib` |
 | `source/make_samples.py` | Sample leaf images for Figures 2.1 and 2.2 |
 | `source/redraw_bar_charts.py` | Figures 5.2 and 5.4 redrawn from `results.csv` with the legend below the plot |
 | `source/report.html`, `source/assets/` | Editable source of the report and its images |
