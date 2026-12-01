@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plant Leaf Disease Classification – ML Case Study Report</title>
+<style>
+  :root {
+    --ink: #1D293B;
+    --head: #0E1729;
+    --muted: #465469;
+    --rule: #64738B;
+    --soft: #E2E7F0;
+    --th: #F1F5F9;
+    --note-bg: #F7FAFB;
+    --note-bd: #334054;
+    --ph: #B00020;
+  }
+
+  @page {
+    size: A4;
+    margin: 17.6mm 15mm 19mm 17.5mm;
+    @bottom-left {
+      content: "Plant Leaf Disease Classification \2013  ML Case Study Report (BAI503)";
+      font-family: Georgia, serif; font-size: 8.5pt; color: #64738B;
+      border-top: 0.75pt solid #E2E7F0; vertical-align: top; padding-top: 5pt;
+      width: 75%;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: Georgia, serif; font-size: 8.5pt; color: #64738B;
+      border-top: 0.75pt solid #E2E7F0; vertical-align: top; padding-top: 5pt;
+      text-align: right; width: 25%;
+    }
+  }
+  @page cover {
+    margin: 17.6mm 19mm 17.6mm 19mm;
+    @bottom-left { content: none; border: none; }
+    @bottom-right { content: none; border: none; }
+  }
+
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 10.5pt;
+    line-height: 1.36;
+    color: var(--ink);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ---------- Cover page (matches reference front page) ---------- */
+  .cover {
+    page: cover;
+    font-family: "Times New Roman", Times, serif;
+    color: #000;
+    text-align: center;
+    line-height: 1.15;
+    height: 255mm;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cover .grp { display: block; }
+  .cover p { margin: 0; text-align: center; hyphens: manual; }
+  .cover .univ { font-size: 16pt; font-weight: bold; }
+  .cover .addr { font-size: 9.5pt; margin-top: 3pt; }
+  .cover .logo { margin: 14pt auto 12pt; }
+  .cover .logo img { width: 96pt; height: auto; display: block; margin: 0 auto; }
+  .cover .lead { font-size: 12pt; margin-top: 10pt; }
+  .cover .title { font-size: 17pt; font-weight: bold; margin-top: 12pt; line-height: 1.25; }
+  .cover .subtitle { font-size: 12pt; margin-top: 8pt; }
+  .cover .b12 { font-size: 12pt; font-weight: bold; }
+  .cover .r12 { font-size: 12pt; }
+  .cover .banner { margin-top: 40pt; }
+  .cover .banner img { width: 460pt; height: auto; display: block; margin: 0 auto; }
+
+  /* ---------- Body ---------- */
+  .chapter { break-before: page; }
+  h1 {
+    font-size: 16pt; font-weight: bold; color: var(--head);
+    text-transform: uppercase; letter-spacing: 0.2pt;
+    margin: 0 0 10pt; padding-bottom: 6pt;
+    border-bottom: 0.75pt solid var(--head);
+    line-height: 1.3; text-align: left;
+    break-after: avoid;
+  }
+  h2 {
+    font-size: 13.5pt; font-weight: bold; color: var(--head);
+    margin: 9pt 0 4pt; line-height: 1.3; break-after: avoid;
+  }
+  h3 {
+    font-size: 12pt; font-weight: bold; color: var(--head);
+    margin: 12pt 0 5pt; line-height: 1.3; break-after: avoid;
+  }
+  p { margin: 0 0 6pt; text-align: justify; hyphens: auto; orphans: 3; widows: 3; }
+  ul { margin: 0 0 7pt; padding-left: 20pt; }
+  li { margin: 0 0 1pt; text-align: justify; padding-left: 2pt; }
+  .url { word-break: break-all; }
+  li::marker { color: var(--head); }
+  .ph { color: var(--ph); font-weight: bold; }
+  .note {
+    background: var(--note-bg); border-left: 3pt solid var(--note-bd);
+    padding: 7pt 10pt; margin: 0 0 12pt; break-inside: avoid;
+  }
+  .note p:last-child { margin-bottom: 0; }
+
+  /* ---------- Tables ---------- */
+  .tbl { margin: 6pt 0 11pt; }
+  .tbl.keep { break-inside: avoid; }
+  tr { break-inside: avoid; }
+  tbody.keep { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .caption { break-before: avoid; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.3; }
+  th, td {
+    border: 0.75pt solid var(--rule);
+    padding: 3.5pt 6pt; vertical-align: top; text-align: left;
+  }
+  th { background: var(--th); font-weight: bold; color: var(--head); }
+  td.c, th.c { text-align: center; }
+  td.c .ph { white-space: nowrap; }
+  tr.total td { font-weight: bold; background: var(--th); }
+  .caption {
+    font-style: italic; color: var(--muted); font-size: 10pt;
+    margin: 5pt 0 0; text-align: left;
+  }
+
+  /* ---------- Figures ---------- */
+  figure { margin: 8pt 0 11pt; text-align: center; break-inside: avoid; }
+  figure img { display: block; margin: 0 auto; height: auto; }
+  figcaption {
+    font-style: italic; color: var(--muted); font-size: 10pt;
+    margin-top: 6pt; text-align: center; line-height: 1.35;
+  }
+
+  /* ---------- References ---------- */
+  .refs p { text-align: left; padding-left: 26pt; text-indent: -26pt; margin-bottom: 7pt; }
+  .refs .n { color: #1D3A8A; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER PAGE ======================= -->
+<section class="cover">
+  <div class="grp">
+    <p class="univ">VISVESVARAYA TECHNOLOGICAL UNIVERSITY</p>
+    <p class="addr">Jnana Sangama, Belagavi, Karnataka – 590018</p>
+  </div>
+  <div class="logo"><img src="assets/cover_logo.jpeg" alt="VTU logo"></div>
+  <div class="grp">
+    <p class="lead" style="margin-top:0">A Case Study Report on</p>
+    <p class="title">Plant Leaf Disease Classification Using Machine Learning</p>
+    <p class="subtitle">(KNN, SVM, Random Forest and PCA, with an Optional CNN Extension)</p>
+  </div>
+  <div class="grp">
+    <p class="b12">Course: Machine Learning</p>
+    <p class="b12" style="margin-top:6pt">Course Code: BAI503</p>
+  </div>
+  <div class="grp">
+    <p class="b12">BACHELOR OF ENGINEERING</p>
+    <p class="r12" style="margin-top:8pt">in</p>
+    <p class="b12" style="margin-top:8pt">ARTIFICIAL INTELLIGENCE &amp; MACHINE LEARNING</p>
+  </div>
+  <div class="grp">
+    <p class="r12">By</p>
+    <p class="b12" style="margin-top:12pt">Nandan T – 1BY24AI089</p>
+    <p class="b12" style="margin-top:5pt">Deepak kumar – 1TD24AI058</p>
+  </div>
+  <div class="grp">
+    <p class="r12">Under the Guidance of</p>
+    <p class="b12" style="margin-top:6pt">Dr. Deepak D J</p>
+    <p class="b12" style="margin-top:6pt">Associate Professor</p>
+  </div>
+  <div class="grp">
+    <div class="banner" style="margin-top:0"><img src="assets/cover_banner.jpeg" alt="BMS Institute of Technology and Management, Department of Artificial Intelligence and Machine Learning"></div>
+    <p class="b12" style="margin-top:14pt">ACADEMIC YEAR 2026–27</p>
+  </div>
+</section>
+
+<!-- ======================= CHAPTER 1 ======================= -->
+<section class="chapter">
+<h1>Chapter 1 – Introduction</h1>
+
+<h2>1.1 Background</h2>
+<p>Agriculture supplies food, fibre and income to a large share of the world’s population, and in India it remains a primary livelihood for millions of farming households. The quantity and quality of a harvest depend on many factors, and plant disease is one of the most damaging. Fungal, bacterial and viral infections reduce photosynthesis, stunt growth, spoil fruit and, when they spread unnoticed, can destroy a large part of a field within a season. The economic effect falls hardest on small farmers, who often lack quick access to a plant pathologist.</p>
+<p>Most diseases first show on the leaves, as spots, blights, mould, curling or colour change. Traditionally, a trained person inspects the plant and decides what is wrong. This is slow, depends on individual experience and is difficult to scale. Automated detection from leaf photographs can offer a fast, consistent and low-cost first screening: a farmer or extension worker photographs a leaf, and software reports whether it looks healthy or diseased, so that treatment can begin before the infection spreads. Advances in digital imaging and machine learning make such systems practical.</p>
+
+<h2>1.2 Problem Statement</h2>
+<p>Given a photograph of a single plant leaf, decide whether the leaf is <b>healthy</b> or <b>diseased</b>. This is a supervised binary image-classification problem. Every image in the dataset carries a label, so the models can learn from labelled examples. The work compares traditional machine learning classifiers, namely K-Nearest Neighbors (KNN), Support Vector Machine (SVM) and Random Forest, which operate on hand-crafted image features, with Principal Component Analysis (PCA) used to reduce the feature dimension. A Convolutional Neural Network (CNN) is treated as an optional extension for comparison.</p>
+<p><b>Note on labels.</b> The original PlantVillage data are organised into disease-specific classes (for example, tomato late blight). In this study these classes are merged into two groups, healthy and diseased, so that the task is binary. The disease-specific labels are retained only for exploratory analysis and for describing the data.</p>
+
+<h2>1.3 Objectives</h2>
+<ul>
+  <li>To understand the structure, classes and image characteristics of the PlantVillage dataset.</li>
+  <li>To perform image preprocessing: loading, resizing, smoothing and normalisation.</li>
+  <li>To extract useful colour, texture and shape features from plant leaf images.</li>
+  <li>To implement KNN, SVM and Random Forest classifiers for healthy versus diseased classification.</li>
+  <li>To apply PCA for dimensionality reduction and study its effect on accuracy and training time.</li>
+  <li>To compare model performance using accuracy, precision, recall, F1-score and confusion matrices.</li>
+  <li>To optionally implement a CNN and compare it with the traditional pipeline.</li>
+</ul>
+
+<h2>1.4 Scope of the Work</h2>
+<p>The work covers the PlantVillage images (original public release on GitHub), image preprocessing, hand-crafted feature extraction, the three traditional classifiers, PCA, and evaluation on a held-out test set. The expected outcome is a comparison showing which classifier and feature set separate healthy and diseased leaves best, together with an analysis of the benefit of PCA. Possible applications include early screening tools for farmers, support for agricultural advisory services and the first stage of a mobile diagnosis application.</p>
+<p>The work has limitations. The images in PlantVillage were photographed against plain backgrounds under controlled conditions, so the reported performance may not hold for photographs taken in real fields. The task is binary and does not identify the specific disease. The results are an academic demonstration and not a deployed or field-tested system.</p>
+</section>
+
+<!-- ======================= CHAPTER 2 ======================= -->
+<section class="chapter">
+<h1>Chapter 2 – Dataset Description and Exploratory Data Analysis</h1>
+
+<h2>2.1 Dataset Source</h2>
+<p>The data come from the PlantVillage dataset, taken from the original public release of its colour images on GitHub (<span class="url">https://github.com/spMohanty/PlantVillage-Dataset</span>, folder raw/color). The PlantVillage project, led by researchers at Penn State University, EPFL and collaborators, collected and annotated leaf images of healthy and infected crop plants (Hughes and Salathé, 2015). The release stores the images as JPEG files in one folder per class. The same 15 pepper, potato and tomato classes are also distributed on Kaggle (emmarex/plantdisease) with fewer images; the GitHub release was used so that all available images of these classes are included. Date accessed: 1 December 2026. The licence and terms of use stated on the repository page should be checked before submission.</p>
+
+<h2>2.2 Dataset Overview</h2>
+<div class="tbl">
+<table>
+  <colgroup><col style="width:34%"><col style="width:66%"></colgroup>
+  <thead><tr><th>Property</th><th>Details</th></tr></thead>
+  <tr><td>Dataset name</td><td>PlantVillage Dataset (original colour images, GitHub release)</td></tr>
+  <tr><td>Source / URL</td><td>github.com/spMohanty/PlantVillage-Dataset (raw/color)</td></tr>
+  <tr><td>Image format</td><td>JPEG, colour (RGB), one folder per class (one file is PNG)</td></tr>
+  <tr><td>Plant species</td><td>Pepper (bell), potato and tomato</td></tr>
+  <tr><td>Original classes</td><td>15 disease-specific folders (3 healthy, 12 diseased)</td></tr>
+  <tr><td>Number of images used</td><td>22,787 (all images of the 15 classes; no subset)</td></tr>
+  <tr><td>Original image dimensions</td><td>256 x 256 pixels (all 22,787 images)</td></tr>
+  <tr><td>Image dimensions used</td><td>128 x 128 pixels (after resizing)</td></tr>
+  <tr><td>Classification task</td><td>Binary: Healthy (0) versus Diseased (1)</td></tr>
+</table>
+<p class="caption">Table 2.1: Dataset overview</p>
+</div>
+
+<h2>2.3 Attribute / Class Description</h2>
+<p>The dataset has no tabular attributes. Each sample is an image, and its label is the name of the folder it is stored in. The 15 folders cover three crops. Three folders contain healthy leaves and twelve contain leaves affected by a specific disease. For the binary task, every folder whose name contains “healthy” is mapped to class 0 and every other folder to class 1.</p>
+<div class="tbl">
+<table>
+  <colgroup><col style="width:18%"><col style="width:62%"><col style="width:20%"></colgroup>
+  <thead><tr><th>Crop</th><th>Original class (folder)</th><th>Binary label</th></tr></thead>
+  <tr><td>Pepper (bell)</td><td>Bacterial spot</td><td>Diseased</td></tr>
+  <tr><td>Pepper (bell)</td><td>Healthy</td><td>Healthy</td></tr>
+  <tr><td>Potato</td><td>Early blight; Late blight</td><td>Diseased</td></tr>
+  <tr><td>Potato</td><td>Healthy</td><td>Healthy</td></tr>
+  <tr><td>Tomato</td><td>Bacterial spot; Early blight; Late blight; Leaf mold; Septoria leaf spot; Spider mites; Target spot; Yellow leaf curl virus; Mosaic virus</td><td>Diseased</td></tr>
+  <tr><td>Tomato</td><td>Healthy</td><td>Healthy</td></tr>
+</table>
+<p class="caption">Table 2.2: Mapping of the original classes to the binary task</p>
+</div>
+
+<h2>2.4 Exploratory Data Analysis</h2>
+<p>The exploratory analysis covered the folder structure, the number of images per class, the image dimensions and colour mode, and visual inspection of sample images. Figures 2.1 and 2.2 show sample healthy and diseased leaves taken from the dataset, and Figure 2.3 shows the class distribution.</p>
+
+<figure>
+  <img src="assets/fig2_1.png" style="width:82%" alt="Sample healthy leaf images">
+  <figcaption>Figure 2.1: Sample healthy leaf images from PlantVillage</figcaption>
+</figure>
+<figure>
+  <img src="assets/fig2_2.png" style="width:82%" alt="Sample diseased leaf images">
+  <figcaption>Figure 2.2: Sample diseased leaf images from PlantVillage</figcaption>
+</figure>
+<figure>
+  <img src="assets/fig2_3.png" style="width:92%" alt="Class distribution">
+  <figcaption>Figure 2.3: Class distribution of the dataset (a) across the original 15 classes and (b) after conversion to the binary task</figcaption>
+</figure>
+
+<p>Image dimension summary: all 22,787 images are 256 x 256 pixels, so the minimum, maximum and most common size are the same.</p>
+
+<h2>2.5 Observations from EDA</h2>
+<p>The observations from the exploratory analysis are listed below.</p>
+<ul>
+  <li><b>Class balance.</b> The original classes are unlikely to contain equal numbers of images, and merging them into two groups may give an unequal healthy-to-diseased ratio. The ratio obtained is 3,221 healthy to 19,566 diseased images, about 1 : 6.1 (14.1% healthy). Because it is skewed, the split is stratified, SVM and Random Forest use balanced class weights, and accuracy alone is not trusted.</li>
+  <li><b>Visual similarity.</b> Early-stage lesions and some healthy leaves can look alike in colour, so purely colour-based features may confuse them.</li>
+  <li><b>Controlled imaging.</b> Leaves appear against a uniform background with consistent lighting, which makes classification easier than it would be in a field setting.</li>
+  <li><b>Image size.</b> All images share one size (256 x 256), so resizing to 128 x 128 keeps the aspect ratio and introduces little distortion.</li>
+</ul>
+</section>
+
+<!-- ======================= CHAPTER 3 ======================= -->
+<section class="chapter">
+<h1>Chapter 3 – Data Preprocessing and Feature Engineering</h1>
+
+<h2>3.1 Image Data Cleaning</h2>
+<p>Before feature extraction, every file was opened and checked. The script skips any file that cannot be decoded, which includes empty files. No file was unreadable or empty, so none was skipped. A separate hash check found 14 exact duplicate files; the script does not remove duplicates, so they were kept in this run. Images were read with OpenCV, which loads colour images in BGR order; they were converted to RGB or HSV as required by each feature. Labels were taken from the folder names and mapped to the binary classes in Table 2.2.</p>
+
+<h2>3.2 Image Resizing and Normalisation</h2>
+<p>All images were resized to 128 x 128 pixels. A common size is required because a classifier needs feature vectors of the same length for every sample, and a smaller size shortens feature extraction. A light Gaussian blur (3 x 3 kernel) can be applied to reduce sensor noise before texture features are computed. Pixel values were scaled to the range 0–1 by dividing by 255 for the CNN. For the traditional classifiers, the extracted features were standardised to zero mean and unit variance with StandardScaler, which is necessary because KNN and SVM depend on distances and PCA on variance.</p>
+
+<h2>3.3 Image Augmentation</h2>
+<p>Augmentation was <b>not</b> used in the traditional pipeline, because the hand-crafted features are computed once per image and the dataset already has many samples per class. If the optional CNN is implemented, random horizontal and vertical flips, small rotations and zooms are applied to the training images only, to reduce overfitting. Status: not implemented, because the CNN extension was not implemented.</p>
+
+<h2>3.4 Feature Extraction</h2>
+<p>Each image is converted into a numeric feature vector that describes its colour, texture and shape. Diseased leaves typically show colour changes such as yellowing, browning or dark spots, rough or patchy texture, and sometimes changes in the visible leaf outline. The following feature groups are computed by the implementation (the run confirmed a feature matrix of 22,787 x 77):</p>
+<div class="tbl">
+<table>
+  <colgroup><col style="width:11%"><col style="width:40%"><col style="width:14%"><col style="width:35%"></colgroup>
+  <thead><tr><th>Group</th><th>Feature</th><th class="c">Dimensions</th><th>Purpose</th></tr></thead>
+  <tr><td>Colour</td><td>HSV histograms, 16 bins for each of H, S and V (normalised)</td><td class="c">48</td><td>Captures yellowing, browning and spot colours independent of brightness</td></tr>
+  <tr><td>Colour</td><td>Mean and standard deviation of R, G and B</td><td class="c">6</td><td>Summarises overall leaf colour and its spread</td></tr>
+  <tr><td>Texture</td><td>Local Binary Pattern histogram (uniform, 8 neighbours, radius 1)</td><td class="c">10</td><td>Describes fine surface patterns and lesions</td></tr>
+  <tr><td>Texture</td><td>Grey-Level Co-occurrence Matrix: contrast, homogeneity, energy, correlation, dissimilarity (averaged over 4 directions)</td><td class="c">5</td><td>Measures roughness and regularity of texture</td></tr>
+  <tr><td>Shape</td><td>Leaf-area ratio from an Otsu-threshold mask on the saturation channel</td><td class="c">1</td><td>Estimates how much of the image the leaf covers</td></tr>
+  <tbody class="keep">
+  <tr><td>Shape</td><td>Seven Hu invariant moments of the leaf mask (log-scaled)</td><td class="c">7</td><td>Describes the outline independent of position and scale</td></tr>
+  <tr class="total"><td>Total</td><td></td><td class="c">77</td><td></td></tr>
+  </tbody>
+</table>
+<p class="caption">Table 3.1: Features extracted from each leaf image</p>
+</div>
+<p>Colour features are expected to be the most informative for this problem, texture features add information about lesions, and shape features are the least reliable because leaves are photographed at different orientations and many diseases do not change the outline. The contribution of each group can be examined by training the classifiers on one group at a time.</p>
+
+<h2>3.5 Principal Component Analysis (PCA)</h2>
+<p>The 77 features are correlated: for example, neighbouring histogram bins and several GLCM properties move together. PCA transforms the standardised features into a smaller set of uncorrelated components ordered by the variance they carry. Keeping the components that explain 95% of the variance removes redundancy and noise, and reduces the training time and memory use of the classifiers, particularly KNN and SVM. PCA is fitted on the training data only and then applied to the test data, to avoid information leaking from the test set. The number of components retained is 41 of 77.</p>
+
+<h2>3.6 Training and Testing Split</h2>
+<p>The labelled images were divided into a training set (80%) and a test set (20%) using stratified sampling with a fixed random seed of 42, so that both sets keep the same healthy-to-diseased ratio. The training set is used to fit the scaler, PCA and classifiers, and to choose hyperparameters by 5-fold cross-validation. The test set is used only once, to estimate performance on unseen images. Without a separate test set, a model could memorise the training images and give an over-optimistic accuracy. One caution applies: PlantVillage contains several images of the same leaf under different angles, so a random split may place near-duplicates in both sets and inflate the scores; this is discussed in Chapter 6.</p>
+<div class="tbl keep">
+<table>
+  <colgroup><col style="width:40%"><col style="width:35%"><col style="width:25%"></colgroup>
+  <thead><tr><th>Subset</th><th>Number of images</th><th class="c">Percentage</th></tr></thead>
+  <tr><td>Training set</td><td>18,229</td><td class="c">80%</td></tr>
+  <tr><td>Test set</td><td>4,558</td><td class="c">20%</td></tr>
+  <tr class="total"><td>Total</td><td>22,787</td><td class="c">100%</td></tr>
+</table>
+<p class="caption">Table 3.2: Dataset split</p>
+</div>
+</section>
+
+<!-- ======================= CHAPTER 4 ======================= -->
+<section class="chapter">
+<h1>Chapter 4 – Machine Learning Model Development</h1>
+
+<h2>4.1 Workflow / System Architecture</h2>
+<figure>
+  <img src="assets/fig4_1.png" style="width:92%" alt="Workflow of the plant leaf disease classification system">
+  <figcaption>Figure 4.1: Workflow of the plant leaf disease classification system (the CNN extension is shown separately)</figcaption>
+</figure>
+
+<h2>4.2 Algorithms Selected</h2>
+<h3>4.2.1 K-Nearest Neighbors (KNN)</h3>
+<p>KNN stores all training samples and classifies a new leaf by looking at the k training samples whose feature vectors are closest to it, usually by Euclidean distance. The predicted class is the majority class among these k neighbours, and with distance weighting nearer neighbours count more. Its advantages are that it is simple, needs no training phase and can model irregular class boundaries. Its limitations are that prediction is slow on large datasets because distances to all stored samples are computed, it is sensitive to feature scale and to irrelevant features, and its accuracy depends on the choice of k. Scaling and PCA are therefore especially useful for KNN.</p>
+
+<h3>4.2.2 Support Vector Machine (SVM)</h3>
+<p>An SVM finds the hyperplane that separates the two classes with the largest margin, that is, the greatest distance to the nearest training samples of each class (the support vectors). The parameter C controls the trade-off between a wide margin and training errors. When the classes are not linearly separable, a kernel function maps the features into a higher-dimensional space in which a separating hyperplane can be found. The linear kernel uses the original space, while the radial basis function (RBF) kernel, K(x, z) = exp(-gamma x ||x - z||<sup>2</sup>), can form curved boundaries. SVMs work well on medium-sized, high-dimensional feature sets, but training becomes slow on very large datasets and the results depend on C and gamma.</p>
+
+<h3>4.2.3 Random Forest</h3>
+<p>A decision tree classifies a sample by a sequence of questions on feature values, such as whether the mean saturation is above a threshold. A single deep tree tends to overfit. Random Forest is an ensemble of many trees, each trained on a bootstrap sample of the training data and using a random subset of features at each split. For a new leaf, every tree votes, and the class with the majority of votes is the prediction. Averaging many different trees reduces variance, handles unscaled features and gives feature importance scores. Its limitations are a larger model size and less transparency than a single tree.</p>
+
+<h3>4.2.4 Principal Component Analysis (PCA)</h3>
+<p>PCA is an unsupervised linear technique that rotates the feature space onto orthogonal directions, called principal components, that capture the largest variance in turn. Keeping only the leading components compresses the 77-dimensional feature vector with limited loss of information. In this pipeline PCA follows feature scaling and precedes the classifiers. It can shorten training and prediction time, reduce the effect of correlated or noisy features and help distance-based methods such as KNN. It can also remove small but useful variations, so each classifier is evaluated both with and without PCA.</p>
+
+<h3>4.2.5 Convolutional Neural Network (CNN) – Optional</h3>
+<p>A CNN learns features directly from pixels instead of using hand-crafted features. Convolutional layers slide small filters over the image to detect edges, colours and textures; a ReLU activation adds non-linearity; pooling layers reduce the spatial size and give tolerance to small shifts; and the learned feature maps are flattened and passed to dense layers, ending in a sigmoid (binary) or softmax output. The CNN is an optional extension. Implementation status: not implemented in this work, so no CNN results are reported.</p>
+
+<h2>4.3 Implementation Details</h2>
+<p>The work was implemented in Python. The libraries used and their roles are given in Table 4.1. The development environment was Python 3.14 (NumPy 2.5, pandas 3.1, OpenCV 5.1, scikit-image 0.26, scikit-learn 1.9, Matplotlib 3.11), with the script run from the command line on a Windows 11 laptop with an AMD Ryzen 7 4800H processor (8 cores, 16 threads) and 8 GB RAM. No GPU was used: the scikit-learn models run on the CPU.</p>
+<div class="tbl">
+<table>
+  <colgroup><col style="width:28%"><col style="width:72%"></colgroup>
+  <thead><tr><th>Library</th><th>Role in the project</th></tr></thead>
+  <tr><td>NumPy</td><td>Array handling and numerical operations on image and feature matrices</td></tr>
+  <tr><td>Pandas</td><td>Storing file paths, labels and result tables</td></tr>
+  <tr><td>Matplotlib</td><td>Sample images, class distribution, accuracy and confusion-matrix plots</td></tr>
+  <tr><td>OpenCV</td><td>Reading, resizing, blurring, colour-space conversion, histograms, thresholding and Hu moments</td></tr>
+  <tr><td>scikit-image</td><td>Local Binary Pattern and Grey-Level Co-occurrence Matrix texture features</td></tr>
+  <tr><td>Scikit-learn</td><td>StandardScaler, PCA, KNN, SVM, Random Forest, grid search and metrics</td></tr>
+  <tr><td>TensorFlow / Keras</td><td>CNN model (only if the optional extension is implemented)</td></tr>
+</table>
+<p class="caption">Table 4.1: Libraries used</p>
+</div>
+
+<h2>4.4 Hyperparameter Settings</h2>
+<p>Hyperparameters were selected by 5-fold stratified cross-validation grid search on the training set, using the F1-score for the diseased class as the criterion. The search ranges are given in Table 4.2, and the selected values are filled in from the run.</p>
+<div class="tbl">
+<table>
+  <colgroup><col style="width:18%"><col style="width:24%"><col style="width:33%"><col style="width:25%"></colgroup>
+  <thead><tr><th>Model</th><th>Hyperparameter</th><th>Search range</th><th>Selected value</th></tr></thead>
+  <tr><td>KNN</td><td>n_neighbors</td><td>3, 5, 7, 9</td><td>3</td></tr>
+  <tr><td>KNN</td><td>weights; metric</td><td>uniform, distance; Euclidean</td><td>distance; Euclidean</td></tr>
+  <tr><td>SVM</td><td>kernel</td><td>RBF, linear</td><td>RBF</td></tr>
+  <tr><td>SVM</td><td>C</td><td>0.1, 1 (linear); 1, 10, 100 (RBF)</td><td>10 (with PCA: 100)</td></tr>
+  <tr><td>SVM</td><td>gamma; class_weight</td><td>scale, 0.01 (RBF); balanced</td><td>scale; balanced</td></tr>
+  <tr><td>Random Forest</td><td>n_estimators</td><td>100, 300</td><td>300</td></tr>
+  <tr><td>Random Forest</td><td>max_depth</td><td>None, 30</td><td>30 (with PCA: None)</td></tr>
+  <tr><td>Random Forest</td><td>class_weight; random_state</td><td>balanced; 42</td><td>balanced; 42</td></tr>
+  <tr><td>PCA</td><td>n_components</td><td>Variance kept = 95%</td><td>41 of 77</td></tr>
+  <tr><td>All</td><td>Scaling; split</td><td>StandardScaler; 80/20 stratified, seed 42</td><td>As stated</td></tr>
+</table>
+<p class="caption">Table 4.2: Hyperparameters of the classifiers</p>
+</div>
+</section>
+
+<!-- ======================= CHAPTER 5 ======================= -->
+<section class="chapter">
+<h1>Chapter 5 – Results and Performance Evaluation</h1>
+
+<div class="note">
+<p><b>Important:</b> all numerical results in this chapter were produced by running the accompanying script <i>models.py</i> on the dataset (22,787 images, 80/20 stratified split, seed 42). No values have been assumed. Training time is the time taken by the 5-fold grid search, including the final refit, on the machine described in Section 4.3, so it depends on the hardware.</p>
+</div>
+
+<h2>5.1 Evaluation Metrics</h2>
+<p>Each image in the test set is classified as healthy or diseased. The <b>diseased</b> class is treated as the positive class, because missing a diseased leaf is the more serious error. The outcomes are counted as true positives (TP, diseased predicted diseased), true negatives (TN), false positives (FP, healthy predicted diseased) and false negatives (FN, diseased predicted healthy).</p>
+<div class="tbl">
+<table>
+  <colgroup><col style="width:19%"><col style="width:36%"><col style="width:45%"></colgroup>
+  <thead><tr><th>Metric</th><th>Formula</th><th>Meaning</th></tr></thead>
+  <tr><td>Accuracy</td><td>(TP + TN) / (TP + TN + FP + FN)</td><td>Share of all test images classified correctly. Can mislead when classes are unbalanced.</td></tr>
+  <tr><td>Precision</td><td>TP / (TP + FP)</td><td>Of the leaves predicted diseased, the share that really are diseased.</td></tr>
+  <tr><td>Recall</td><td>TP / (TP + FN)</td><td>Of the truly diseased leaves, the share that were found.</td></tr>
+  <tr><td>F1-score</td><td>2 x Precision x Recall / (Precision + Recall)</td><td>Harmonic mean of precision and recall; balances both.</td></tr>
+  <tr><td>Confusion matrix</td><td>2 x 2 table of TP, FP, FN, TN</td><td>Shows exactly which kinds of mistakes the model makes.</td></tr>
+</table>
+<p class="caption">Table 5.1: Evaluation metrics</p>
+</div>
+
+<h2>5.2 Experimental Results</h2>
+<p>Table 5.2 gives the results of the three classifiers on the test set, using all 77 standardised features and then the PCA-reduced features.</p>
+<div class="tbl">
+<table>
+  <colgroup><col style="width:16.5%"><col style="width:16%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"></colgroup>
+  <thead><tr><th>Model</th><th>Features</th><th class="c">Accuracy</th><th class="c">Precision</th><th class="c">Recall</th><th class="c">F1-score</th><th class="c">Training time</th></tr></thead>
+  <tr><td>KNN</td><td>Without PCA</td><td class="c">98.53%</td><td class="c">98.88%</td><td class="c">99.41%</td><td class="c">99.15%</td><td class="c">13.6 s</td></tr>
+  <tr><td>KNN</td><td>With PCA</td><td class="c">98.40%</td><td class="c">98.78%</td><td class="c">99.36%</td><td class="c">99.07%</td><td class="c">4.5 s</td></tr>
+  <tr><td>SVM</td><td>Without PCA</td><td class="c">99.45%</td><td class="c">99.67%</td><td class="c">99.69%</td><td class="c">99.68%</td><td class="c">106.1 s</td></tr>
+  <tr><td>SVM</td><td>With PCA</td><td class="c">99.28%</td><td class="c">99.52%</td><td class="c">99.64%</td><td class="c">99.58%</td><td class="c">79.6 s</td></tr>
+  <tr><td>Random Forest</td><td>Without PCA</td><td class="c">99.17%</td><td class="c">99.46%</td><td class="c">99.57%</td><td class="c">99.51%</td><td class="c">33.2 s</td></tr>
+  <tr><td>Random Forest</td><td>With PCA</td><td class="c">97.74%</td><td class="c">98.23%</td><td class="c">99.16%</td><td class="c">98.69%</td><td class="c">31.7 s</td></tr>
+</table>
+<p class="caption">Table 5.2: Performance of the classifiers on the test set</p>
+</div>
+
+<h2>5.3 Overall Model Comparison</h2>
+<p>Table 5.2 shows that SVM without PCA gives the best results: a test accuracy of 99.45% and an F1-score of 99.68% for the diseased class (precision 99.67%, recall 99.69%), and SVM with PCA is second at 99.28% and 99.58%. Among the models without PCA, Random Forest is next, at 99.17% accuracy and 99.51% F1, followed by KNN at 98.53% and 99.15%. The margin between SVM and Random Forest is small, 0.29 percentage points in accuracy and 0.17 in F1, so the two perform almost equally well, while KNN trails SVM by 0.92 points in accuracy. Recall for the diseased class is at least 99.16% for every model, so very few diseased leaves are missed. SVM is the slowest to tune (106.1 s for the grid search, against 33.2 s for Random Forest and 13.6 s for KNN). The 5-fold cross-validated F1-scores on the training set agree with the test results: SVM 99.62%, Random Forest 99.52% and KNN 99.13% (without PCA), which shows that the ranking is stable.</p>
+
+<h2>5.4 PCA Results</h2>
+<figure>
+  <img src="assets/fig5_1.png" style="width:66%" alt="Cumulative explained variance">
+  <figcaption>Figure 5.1: Cumulative explained variance against the number of principal components</figcaption>
+</figure>
+<p>PCA reduced the feature dimension from 77 to 41, keeping 95% of the variance (Figure 5.1). Accuracy fell slightly for every model: KNN from 98.53% to 98.40% (&minus;0.13 points), SVM from 99.45% to 99.28% (&minus;0.18 points), Random Forest from 99.17% to 97.74% (&minus;1.43 points). Training time (grid search) fell for all three: KNN from 13.6 s to 4.5 s, SVM from 106.1 s to 79.6 s, Random Forest from 33.2 s to 31.7 s. PCA therefore made KNN about 3.1 times faster and SVM about 25% faster with little loss of accuracy, but it reduced Random Forest accuracy noticeably, probably because tree ensembles do not need decorrelated features and lose useful detail from the discarded components.</p>
+
+<h2>5.5 Model Performance Visualization</h2>
+<figure>
+  <img src="assets/fig5_2.png" style="width:66%" alt="Accuracy comparison">
+  <figcaption>Figure 5.2: Accuracy comparison of the classifiers, with and without PCA</figcaption>
+</figure>
+<figure>
+  <img src="assets/fig5_3.png" style="width:92%" alt="Confusion matrices">
+  <figcaption>Figure 5.3: Confusion matrices of KNN, SVM and Random Forest on the test set (without PCA)</figcaption>
+</figure>
+<figure>
+  <img src="assets/fig5_4.png" style="width:66%" alt="Precision, recall and F1-score">
+  <figcaption>Figure 5.4: Precision, recall and F1-score of each classifier (without PCA)</figcaption>
+</figure>
+<p>The confusion matrices should be read for the type of error: false negatives mean diseased leaves passed as healthy, which is the costlier mistake in practice. Of the 4,558 test images (644 healthy, 3,914 diseased), SVM makes the fewest errors: 12 diseased leaves passed as healthy and 13 healthy leaves flagged as diseased. Random Forest has 17 false negatives and 21 false positives, and KNN has 23 and 44. Every model makes more false positives than false negatives, which is the safer direction for screening, and errors are relatively more common on the smaller healthy class (healthy leaves correctly recognised: SVM 98.0%, Random Forest 96.7%, KNN 93.2%).</p>
+
+<h2>5.6 CNN vs Traditional Machine Learning</h2>
+<p><b>Status:</b> not implemented. The CNN extension was not part of this work, so Table 5.3 lists only the best traditional classifier; a comparison of accuracy, training time, data needs and interpretability with a CNN is left for future work.</p>
+<div class="tbl keep">
+<table>
+  <colgroup><col style="width:31%"><col style="width:23%"><col style="width:23%"><col style="width:23%"></colgroup>
+  <thead><tr><th>Model</th><th class="c">Accuracy</th><th class="c">F1-score</th><th class="c">Training time</th></tr></thead>
+  <tr><td>Best traditional model (SVM, RBF, without PCA)</td><td class="c">99.45%</td><td class="c">99.68%</td><td class="c">106.1 s</td></tr>
+  <tr><td>CNN (optional)</td><td class="c" colspan="3">Not implemented</td></tr>
+</table>
+<p class="caption">Table 5.3: CNN versus the best traditional classifier (only if CNN is implemented)</p>
+</div>
+</section>
+
+<!-- ======================= CHAPTER 6 ======================= -->
+<section class="chapter">
+<h1>Chapter 6 – Conclusion</h1>
+
+<h2>6.1 Summary of the Work</h2>
+<p>This case study addressed the classification of plant leaf photographs as healthy or diseased using the PlantVillage dataset. The original disease-specific classes were merged into a binary task. Images were resized and cleaned, and colour, texture and shape features were extracted and standardised. KNN, SVM and Random Forest classifiers were trained and tuned by cross-validation, PCA was applied to reduce the feature dimension, and the models were compared using accuracy, precision, recall, F1-score and confusion matrices on a held-out test set. The best-performing model was SVM with an RBF kernel on all 77 features (C = 10), with a test accuracy of 99.45% and an F1-score of 99.68%. The CNN extension was not implemented.</p>
+<p>The study shows how hand-crafted features and traditional classifiers can form a transparent and inexpensive baseline for leaf disease screening. The conclusions apply to the experimental conditions used and have not been tested in field conditions.</p>
+
+<h2>6.2 Limitations</h2>
+<ul>
+  <li><b>Controlled images.</b> PlantVillage photographs have plain backgrounds and uniform lighting. Real field images contain soil, other leaves, shadows and clutter, so accuracy is likely to be lower on them.</li>
+  <li><b>Lighting and image quality.</b> Colour features are sensitive to illumination, camera and white balance, and these variations are limited in the dataset.</li>
+  <li><b>Possible data leakage.</b> Several images may come from the same leaf, so a random split can put near-duplicates in both training and test sets and make the results optimistic.</li>
+  <li><b>Limited crops and classes.</b> Only pepper, potato and tomato are covered, so the models may not generalise to other species or to diseases not in the data.</li>
+  <li><b>Binary task.</b> The system does not identify which disease is present, which is needed for choosing a treatment.</li>
+  <li><b>Hand-crafted features.</b> The chosen features may miss information that a CNN could learn, and the work was not validated on independent datasets.</li>
+</ul>
+
+<h2>6.3 Future Work</h2>
+<ul>
+  <li>Develop a mobile application that diagnoses a leaf from a phone camera.</li>
+  <li>Enable real-time disease identification, for example on edge devices or drones.</li>
+  <li>Include more plant species and a wider range of diseases and growth stages.</li>
+  <li>Use larger datasets that include field images with natural backgrounds.</li>
+  <li>Explore advanced deep-learning architectures such as transfer learning with pre-trained networks and vision transformers.</li>
+  <li>Extend from binary to multi-class disease identification, and to disease severity estimation.</li>
+</ul>
+</section>
+
+<!-- ======================= REFERENCES ======================= -->
+<section class="chapter refs">
+<h1>References</h1>
+<p><span class="n">[1]</span> Mohanty, S. P. PlantVillage-Dataset (raw/color images). GitHub repository. <span class="url">https://github.com/spMohanty/PlantVillage-Dataset</span>. Accessed: 1 December 2026.</p>
+<p><span class="n">[2]</span> Hughes, D. P. and Salathé, M. (2015). An open access repository of images on plant health to enable the development of mobile disease diagnostics. arXiv:1511.08060.</p>
+<p><span class="n">[3]</span> Mohanty, S. P., Hughes, D. P. and Salathé, M. (2016). Using deep learning for image-based plant disease detection. Frontiers in Plant Science, 7, 1419.</p>
+<p><span class="n">[4]</span> Cover, T. and Hart, P. (1967). Nearest neighbor pattern classification. IEEE Transactions on Information Theory, 13(1), 21–27.</p>
+<p><span class="n">[5]</span> Cortes, C. and Vapnik, V. (1995). Support-vector networks. Machine Learning, 20(3), 273–297.</p>
+<p><span class="n">[6]</span> Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5–32.</p>
+<p><span class="n">[7]</span> Jolliffe, I. T. (2002). Principal Component Analysis, 2nd ed. Springer.</p>
+<p><span class="n">[8]</span> Ojala, T., Pietikäinen, M. and Mäenpää, T. (2002). Multiresolution gray-scale and rotation invariant texture classification with local binary patterns. IEEE TPAMI, 24(7), 971–987.</p>
+<p><span class="n">[9]</span> Haralick, R. M., Shanmugam, K. and Dinstein, I. (1973). Textural features for image classification. IEEE Transactions on Systems, Man and Cybernetics, 3(6), 610–621.</p>
+<p><span class="n">[10]</span> Hu, M.-K. (1962). Visual pattern recognition by moment invariants. IRE Transactions on Information Theory, 8(2), 179–187.</p>
+<p><span class="n">[11]</span> LeCun, Y., Bottou, L., Bengio, Y. and Haffner, P. (1998). Gradient-based learning applied to document recognition. Proceedings of the IEEE, 86(11), 2278–2324.</p>
+<p><span class="n">[12]</span> Pedregosa, F. et al. (2011). Scikit-learn: Machine learning in Python. Journal of Machine Learning Research, 12, 2825–2830.</p>
+<p><span class="n">[13]</span> Bradski, G. (2000). The OpenCV Library. Dr. Dobb’s Journal of Software Tools.</p>
+</section>
+
+</body>
+</html>

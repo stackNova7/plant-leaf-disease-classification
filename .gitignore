@@ -1,0 +1,11 @@
+# Dataset images (22,787 files, 415 MB) - download them as described in README.md
+source/PlantVillage/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local tooling
+.claude/
