@@ -208,7 +208,7 @@
 <h1>Chapter 2 – Dataset Description and Exploratory Data Analysis</h1>
 
 <h2>2.1 Dataset Source</h2>
-<p>The data come from the PlantVillage dataset, taken from the original public release of its colour images on GitHub (<span class="url">https://github.com/spMohanty/PlantVillage-Dataset</span>, folder raw/color). The PlantVillage project, led by researchers at Penn State University, EPFL and collaborators, collected and annotated leaf images of healthy and infected crop plants (Hughes and Salathé, 2015). The release stores the images as JPEG files in one folder per class. The same 15 pepper, potato and tomato classes are also distributed on Kaggle (emmarex/plantdisease) with fewer images; the GitHub release was used so that all available images of these classes are included. Date accessed: 1 December 2026. The licence and terms of use stated on the repository page should be checked before submission.</p>
+<p>The data come from the PlantVillage dataset, taken from the original public release of its colour images on GitHub (<span class="url">https://github.com/spMohanty/PlantVillage-Dataset</span>, folder raw/color). The PlantVillage project, led by researchers at Penn State University, EPFL and collaborators, collected and annotated leaf images of healthy and infected crop plants (Hughes and Salathé, 2015). The release stores the images as JPEG files in one folder per class. The 15 pepper, potato and tomato folders are used in this work. Date accessed: 1 December 2026. The licence and terms of use stated on the repository page should be checked before submission.</p>
 
 <h2>2.2 Dataset Overview</h2>
 <div class="tbl">
@@ -303,13 +303,13 @@
 </table>
 <p class="caption">Table 3.1: Features extracted from each leaf image</p>
 </div>
-<p>Colour features are expected to be the most informative for this problem, texture features add information about lesions, and shape features are the least reliable because leaves are photographed at different orientations and many diseases do not change the outline. The contribution of each group can be examined by training the classifiers on one group at a time.</p>
+<p>Colour features are expected to be the most informative for this problem, texture features add information about lesions, and shape features are the least reliable because leaves are photographed at different orientations and many diseases do not change the outline. The contribution of each group can be examined by training the classifiers on one group at a time; this comparison was not carried out in this work, so the statements above are expectations and not results.</p>
 
 <h2>3.5 Principal Component Analysis (PCA)</h2>
 <p>The 77 features are correlated: for example, neighbouring histogram bins and several GLCM properties move together. PCA transforms the standardised features into a smaller set of uncorrelated components ordered by the variance they carry. Keeping the components that explain 95% of the variance removes redundancy and noise, and reduces the training time and memory use of the classifiers, particularly KNN and SVM. PCA is fitted on the training data only and then applied to the test data, to avoid information leaking from the test set. The number of components retained is 41 of 77.</p>
 
 <h2>3.6 Training and Testing Split</h2>
-<p>The labelled images were divided into a training set (80%) and a test set (20%) using stratified sampling with a fixed random seed of 42, so that both sets keep the same healthy-to-diseased ratio. The training set is used to fit the scaler, PCA and classifiers, and to choose hyperparameters by 5-fold cross-validation. The test set is used only once, to estimate performance on unseen images. Without a separate test set, a model could memorise the training images and give an over-optimistic accuracy. One caution applies: PlantVillage contains several images of the same leaf under different angles, so a random split may place near-duplicates in both sets and inflate the scores; this is discussed in Chapter 6.</p>
+<p>The labelled images were divided into a training set (80%) and a test set (20%) using stratified sampling with a fixed random seed of 42, so that both sets keep the same healthy-to-diseased ratio. The training set is used to fit the scaler, PCA and classifiers, and to choose hyperparameters by 5-fold cross-validation. The test set is not used for tuning or for choosing the model; it is used only to estimate performance on unseen images. Without a separate test set, a model could memorise the training images and give an over-optimistic accuracy. One caution applies: PlantVillage contains several images of the same leaf under different angles, so a random split may place near-duplicates in both sets and inflate the scores; this is discussed in Chapter 6.</p>
 <div class="tbl keep">
 <table>
   <colgroup><col style="width:40%"><col style="width:35%"><col style="width:25%"></colgroup>
@@ -391,7 +391,7 @@
 <h1>Chapter 5 – Results and Performance Evaluation</h1>
 
 <div class="note">
-<p><b>Important:</b> all numerical results in this chapter were produced by running the accompanying script <i>models.py</i> on the dataset (22,787 images, 80/20 stratified split, seed 42). No values have been assumed. Training time is the time taken by the 5-fold grid search, including the final refit, on the machine described in Section 4.3, so it depends on the hardware.</p>
+<p><b>Important:</b> all numerical results in this chapter were produced by running the accompanying script <i>models.py</i> on the dataset (22,787 images, 80/20 stratified split, seed 42). No values have been assumed. Training time is the time taken by the 5-fold grid search, including the final refit, with at most 8 parallel workers on the machine described in Section 4.3. Table 5.2 gives the times of one run; repeated runs on the same machine gave the same scores but noticeably different times, so the times are only approximate.</p>
 </div>
 
 <h2>5.1 Evaluation Metrics</h2>
@@ -426,18 +426,18 @@
 </div>
 
 <h2>5.3 Overall Model Comparison</h2>
-<p>Table 5.2 shows that SVM without PCA gives the best results: a test accuracy of 99.45% and an F1-score of 99.68% for the diseased class (precision 99.67%, recall 99.69%), and SVM with PCA is second at 99.28% and 99.58%. Among the models without PCA, Random Forest is next, at 99.17% accuracy and 99.51% F1, followed by KNN at 98.53% and 99.15%. The margin between SVM and Random Forest is small, 0.29 percentage points in accuracy and 0.17 in F1, so the two perform almost equally well, while KNN trails SVM by 0.92 points in accuracy. Recall for the diseased class is at least 99.16% for every model, so very few diseased leaves are missed. SVM is the slowest to tune (106.1 s for the grid search, against 33.2 s for Random Forest and 13.6 s for KNN). The 5-fold cross-validated F1-scores on the training set agree with the test results: SVM 99.62%, Random Forest 99.52% and KNN 99.13% (without PCA), which shows that the ranking is stable.</p>
+<p>The best model is chosen by its 5-fold cross-validated F1-score on the training set, so that the test set plays no part in the choice. The scores are: SVM without PCA 99.62%, SVM with PCA 99.53%, Random Forest without PCA 99.52%, KNN without PCA 99.13%, KNN with PCA 99.04%, Random Forest with PCA 98.72%. SVM without PCA is therefore selected. On the test set (Table 5.2) it reaches an accuracy of 99.45% and an F1-score of 99.68% for the diseased class (precision 99.67%, recall 99.69%), and the six runs rank in the same order on the test set as in cross-validation. The margin between SVM and Random Forest without PCA is small, 0.29 percentage points in accuracy and 0.17 in F1, so the two perform almost equally well, while KNN without PCA trails SVM by 0.92 points in accuracy. Recall for the diseased class is at least 99.16% for every model, so very few diseased leaves are missed. SVM is the slowest to tune (106.1 s for the grid search in this run, against 33.2 s for Random Forest and 13.6 s for KNN).</p>
 
 <h2>5.4 PCA Results</h2>
 <figure>
-  <img src="assets/fig5_1.png" style="width:66%" alt="Cumulative explained variance">
+  <img src="assets/fig5_1.png" style="width:56%" alt="Cumulative explained variance">
   <figcaption>Figure 5.1: Cumulative explained variance against the number of principal components</figcaption>
 </figure>
-<p>PCA reduced the feature dimension from 77 to 41, keeping 95% of the variance (Figure 5.1). Accuracy fell slightly for every model: KNN from 98.53% to 98.40% (&minus;0.13 points), SVM from 99.45% to 99.28% (&minus;0.18 points), Random Forest from 99.17% to 97.74% (&minus;1.43 points). Training time (grid search) fell for all three: KNN from 13.6 s to 4.5 s, SVM from 106.1 s to 79.6 s, Random Forest from 33.2 s to 31.7 s. PCA therefore made KNN about 3.1 times faster and SVM about 25% faster with little loss of accuracy, but it reduced Random Forest accuracy noticeably, probably because tree ensembles do not need decorrelated features and lose useful detail from the discarded components.</p>
+<p>PCA reduced the feature dimension from 77 to 41, keeping 95% of the variance (Figure 5.1). Accuracy fell slightly for every model: KNN from 98.53% to 98.40% (&minus;0.13 points), SVM from 99.45% to 99.28% (&minus;0.18 points), Random Forest from 99.17% to 97.74% (&minus;1.43 points). In the run of Table 5.2 the training time (grid search) fell for all three: KNN from 13.6 s to 4.5 s, SVM from 106.1 s to 79.6 s, Random Forest from 33.2 s to 31.7 s. These times are approximate, but they show that PCA made KNN and SVM faster with little loss of accuracy and saved less time for Random Forest. It reduced Random Forest accuracy noticeably, probably because tree ensembles do not need decorrelated features and lose useful detail from the discarded components.</p>
 
 <h2>5.5 Model Performance Visualization</h2>
 <figure>
-  <img src="assets/fig5_2.png" style="width:66%" alt="Accuracy comparison">
+  <img src="assets/fig5_2.png" style="width:56%" alt="Accuracy comparison">
   <figcaption>Figure 5.2: Accuracy comparison of the classifiers, with and without PCA</figcaption>
 </figure>
 <figure>
@@ -445,7 +445,7 @@
   <figcaption>Figure 5.3: Confusion matrices of KNN, SVM and Random Forest on the test set (without PCA)</figcaption>
 </figure>
 <figure>
-  <img src="assets/fig5_4.png" style="width:66%" alt="Precision, recall and F1-score">
+  <img src="assets/fig5_4.png" style="width:56%" alt="Precision, recall and F1-score">
   <figcaption>Figure 5.4: Precision, recall and F1-score of each classifier (without PCA)</figcaption>
 </figure>
 <p>The confusion matrices should be read for the type of error: false negatives mean diseased leaves passed as healthy, which is the costlier mistake in practice. Of the 4,558 test images (644 healthy, 3,914 diseased), SVM makes the fewest errors: 12 diseased leaves passed as healthy and 13 healthy leaves flagged as diseased. Random Forest has 17 false negatives and 21 false positives, and KNN has 23 and 44. Every model makes more false positives than false negatives, which is the safer direction for screening, and errors are relatively more common on the smaller healthy class (healthy leaves correctly recognised: SVM 98.0%, Random Forest 96.7%, KNN 93.2%).</p>
