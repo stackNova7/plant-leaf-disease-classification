@@ -31,8 +31,9 @@ Precision, recall and F1 are for the diseased class. Full numbers: [`source/plan
 2. For each model, a grid search with 5-fold stratified cross-validation on the training set picks
    the settings with the highest **F1-score for the diseased class** (the classes are imbalanced,
    about 1 healthy : 6 diseased, so accuracy alone would be misleading).
-3. Each tuned model is evaluated once on the unseen test set; the highest F1 (then accuracy) wins.
-   `models.py` prints the winner at the end of its output.
+3. The model with the highest cross-validated F1 on the training set wins: SVM without PCA (99.62%).
+   The test set plays no part in the choice; it only shows how well the models do on unseen images.
+   `models.py` prints the winner after the results table.
 
 ## Dataset
 
@@ -66,7 +67,7 @@ py models.py
 
 `source/plant_outputs/features.npz` holds the already-extracted features, so `models.py` skips
 the slow image-processing step and only trains and evaluates the models (a few minutes on a laptop).
-Delete that file to extract the features again from the images (several hours on a laptop CPU).
+Delete that file to extract the features again from the images (roughly 20-40 minutes on a laptop CPU).
 
 At the end, `models.py` prints the best model and saves it to `source/plant_outputs/best_model.joblib`.
 

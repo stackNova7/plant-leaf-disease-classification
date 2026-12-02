@@ -1,5 +1,6 @@
+
 """
-Plant Leaf Disease Classification (binary: Healthy vs Diseased) - PlantVillage (Kaggle emmarex/plantdisease)
+Plant Leaf Disease Classification (binary: Healthy vs Diseased) - PlantVillage (GitHub spMohanty/PlantVillage-Dataset, raw/color)
 Run:  py models.py
 Needs: numpy pandas matplotlib opencv-python scikit-image scikit-learn
 Set DATA_DIR to the folder that contains the 15 class sub-folders.
@@ -90,10 +91,10 @@ for name, (clf, grid) in models.items():
         fitted[(name, use_pca)] = gs.best_estimator_   # tuned pipeline, refitted on the whole training set
 res = pd.DataFrame(rows); res.to_csv(os.path.join(OUT_DIR, "results.csv"), index=False); print(res.round(4).to_string())
 
-# ---------- winner: highest test F1 (diseased class), ties broken by accuracy ----------
-win = res.sort_values(["F1", "Accuracy"], ascending=False).iloc[0]
-print(f"\nBest model: {win.Model} ({win.Features}) | F1 = {win.F1:.4f}, Accuracy = {win.Accuracy:.4f} | "
-      f"settings: {win.BestParams}")
+# ---------- winner: highest cross-validated F1 on the training set (the test set is not used to choose) ----------
+win = res.sort_values("CV_F1", ascending=False).iloc[0]
+print(f"\nBest model: {win.Model} ({win.Features}) | cross-validated F1 = {win.CV_F1:.4f} | "
+      f"on the test set: F1 = {win.F1:.4f}, Accuracy = {win.Accuracy:.4f} | settings: {win.BestParams}")
 
 # save the winner (scaler + optional PCA + classifier) so predict.py can classify new leaf photos
 best_path = os.path.join(OUT_DIR, "best_model.joblib")
@@ -120,7 +121,7 @@ plt.savefig(os.path.join(OUT_DIR, "prf_comparison.png"), dpi=200); plt.close()
 fig, axs = plt.subplots(1, 3, figsize=(9, 3))
 for ax, n in zip(axs, names):
     cm = cms[(n, False)]; ax.imshow(cm, cmap="Blues")
-    for (i, j), v in np.ndenumerate(cm): ax.text(j, i, v, ha="center", va="center")
+    for (i, j), v in np.ndenumerate(cm): ax.text(j, i, v, ha="center", va="center", color="white" if v > cm.max() / 2 else "black")
     ax.set_xticks([0, 1]); ax.set_yticks([0, 1]); ax.set_xticklabels(["Healthy", "Diseased"]); ax.set_yticklabels(["Healthy", "Diseased"])
     ax.set_xlabel("Predicted"); ax.set_ylabel("Actual"); ax.set_title(n)
 plt.tight_layout(); plt.savefig(os.path.join(OUT_DIR, "confusion_matrices.png"), dpi=200); plt.close()
